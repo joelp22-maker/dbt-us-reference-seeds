@@ -1,0 +1,28 @@
+name: 'us_reference_seeds'
+version: '0.1.0'
+config-version: 2
+
+require-dbt-version: [">=1.3.0", "<3.0.0"]
+
+seed-paths: ["seeds"]
+
+# Codes are text, never numbers: ZIP code 00601 and county 09005 keep their
+# leading zeros, and a NAICS code is a label, not a quantity.
+seeds:
+  us_reference_seeds:
+    us_zcta_location:
+      +column_types:
+        zcta: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        county_geoid: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        place_geoid: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+    us_zcta_county_shares:
+      +column_types:
+        zcta: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        county_geoid: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+    sba_size_standards:
+      +column_types:
+        naics: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        footnote: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+    us_federal_closed_days:
+      +column_types:
+        date: date

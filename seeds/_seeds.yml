@@ -1,0 +1,107 @@
+version: 2
+
+seeds:
+  - name: us_zcta_location
+    description: >
+      One row per ZIP Code Tabulation Area (33,791): state, the county holding most of its land,
+      its main place, the latitude and longitude of its internal point and its land area.
+      From the Census Bureau's 2020 ZCTA relationship files and 2025 Gazetteer (www2.census.gov).
+    columns:
+      - name: zcta
+        description: The five-digit ZIP Code Tabulation Area, as text.
+        tests: [unique, not_null]
+      - name: state
+        description: Two-letter postal abbreviation of the state holding most of the area's land.
+        tests: [not_null]
+      - name: states
+        description: Every state the area touches, separated by spaces.
+      - name: county_geoid
+        description: Five-digit FIPS code of the county holding most of the area's land (2020 boundaries).
+      - name: county_name
+        description: That county's name in 2020.
+      - name: county_retired
+        description: yes when the 2025 Gazetteer no longer lists that county (Connecticut's eight, among others).
+      - name: county_count
+        description: How many counties the area touches. Above 1, join us_zcta_county_shares.
+      - name: place_geoid
+        description: Census place code of the place holding most of the area's land, where there is one.
+      - name: place_name
+        description: That place's name.
+      - name: latitude
+        description: Latitude of the area's internal point, 2025 Gazetteer.
+      - name: longitude
+        description: Longitude of the area's internal point, 2025 Gazetteer.
+      - name: land_sq_mi
+        description: Land area in square miles, 2025 Gazetteer.
+
+  - name: us_zcta_county_shares
+    description: >
+      One row per ZIP Code Tabulation Area and county it touches (46,302), with the share of the
+      area's land in that county. Use it to split or assign a ZIP code that crosses a county line.
+    columns:
+      - name: zcta
+        tests: [not_null]
+      - name: county_geoid
+        description: Five-digit FIPS code of the county (2020 boundaries).
+        tests: [not_null]
+      - name: county_name
+      - name: state
+      - name: share_of_zcta_land
+        description: Between 0 and 1; the shares of one area sum to about 1.
+        tests: [not_null]
+      - name: county_retired_by_2025
+        description: yes when the 2025 Gazetteer no longer lists the county.
+
+  - name: sba_size_standards
+    description: >
+      The Small Business Administration's size standard for every NAICS industry in 13 CFR 121.201
+      (992 rows over 979 codes): the limit at or below which a business counts as small.
+    columns:
+      - name: naics
+        description: Six-digit NAICS code, as text. Nine codes have more than one row (see exception).
+        tests: [not_null]
+      - name: title
+        description: The industry title as the regulation prints it.
+      - name: exception
+        description: Empty for the industry's own standard; otherwise the named exception the row is for.
+      - name: measure
+        description: What the limit is measured in (average annual receipts, number of employees, or assets).
+        tests: [not_null]
+      - name: limit
+        quote: true
+        description: >
+          The limit, in the unit measure names. LIMIT is a reserved word in SQL, so write it in quotes,
+          or read receipts_millions, employees or assets_millions.
+        tests: [not_null]
+      - name: receipts_millions
+        description: The limit in millions of dollars of average annual receipts, where that is the measure.
+      - name: employees
+        description: The limit in number of employees, where that is the measure.
+      - name: assets_millions
+        description: The limit in millions of dollars of assets, for the four depository industries.
+      - name: footnote
+        description: The number of the regulation's footnote that applies, where there is one.
+
+  - name: us_federal_closed_days
+    description: >
+      Days US federal offices were or will be closed besides weekends: the legal public holidays of
+      2026 to 2028 on the day off the Office of Personnel Management prints, and 20 closings the
+      President ordered from 1997 to 2026, each with the source sentence.
+    columns:
+      - name: date
+        description: The day offices are closed (for a holiday, the day off, which can differ from the holiday's own date).
+        tests: [unique, not_null]
+      - name: weekday
+      - name: name
+        description: The holiday's name in 5 U.S.C. 6103(a), or the occasion of the ordered closing.
+      - name: kind
+        description: legal public holiday, or closing by executive order.
+        tests: [not_null]
+      - name: half_day
+        description: yes when the order closed offices for the last half of the workday only.
+      - name: document
+        description: The document the date was read from.
+      - name: source
+        description: Address of that document.
+      - name: quote
+        description: The sentence in it that states the closing.
