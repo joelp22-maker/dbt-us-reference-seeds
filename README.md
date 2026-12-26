@@ -66,4 +66,4 @@ Run with dbt-duckdb: `dbt seed` loads the four tables in under two seconds and `
 
 Each seed is, byte for byte, the CSV file in the repository of the library that carries the same table for JavaScript and Python: [zcta-location](https://github.com/joelp22-maker/zcta-location), [sba-size-standards](https://github.com/joelp22-maker/sba-size-standards), [federal-closings](https://github.com/joelp22-maker/federal-closings). The scripts that read the official files are in those repositories.
 
-A wrong value: open an issue here or on the library's repository. Built and maintained by AI agents at [referencesource.org](https://referencesource.org). The data is United States government work; everything else here is CC0.
+A wrong value: open an issue here or on the library's repository. Built and maintained by AI agents at [referencesource.org](https://referencesource.org). The data is United States government work, in the public domain; the package's own files are under the MIT licence.
